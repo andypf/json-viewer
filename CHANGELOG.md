@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Search match count and previous/next navigation, including `Enter` /
+  `Shift+Enter` and `Escape` to clear the search (#23)
+- Search filter mode that hides non-matching rows while keeping the path to
+  every match visible (#65)
+
 ## [2.9.0] - 2026-12-06
 
 ### Fixed

@@ -330,4 +330,91 @@ describe("Container", () => {
       }).not.toThrow()
     })
   })
+
+  describe("search navigation and filtering", () => {
+    let root
+    let renderer
+
+    const search = (term) => {
+      const input = root.querySelector(".search-input")
+      input.value = term
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+    }
+
+    beforeEach(() => {
+      root = document.createElement("div")
+      renderer = new Container(root)
+      renderer.update({
+        data: {
+          users: {
+            emails: [{ address: "j.doe@company.com" }, { address: "other@example.com" }],
+          },
+          other: "nothing here",
+        },
+        expanded: 1,
+        showToolbar: true,
+      })
+    })
+
+    it("should show the number of matches", () => {
+      search("j.doe")
+      expect(root.querySelector(".search-count").textContent).toBe("1 match")
+    })
+
+    it("should navigate through matches with next/previous", () => {
+      search("address")
+      expect(root.querySelector(".search-count").textContent).toBe("2 matches")
+
+      root.querySelector(".search-nav.next").click()
+      expect(root.querySelectorAll(".match.current-match").length).toBe(1)
+      expect(root.querySelector(".search-count").textContent).toBe("1/2")
+
+      root.querySelector(".search-nav.next").click()
+      expect(root.querySelector(".search-count").textContent).toBe("2/2")
+
+      root.querySelector(".search-nav.prev").click()
+      expect(root.querySelector(".search-count").textContent).toBe("1/2")
+    })
+
+    it("should hide non-matching rows and keep the path to matches", () => {
+      search("j.doe")
+      root.querySelector(".search-filter-toggle").click()
+
+      const otherRow = root.querySelector('[data-key="other"]')
+      expect(otherRow.classList.contains("search-hidden")).toBe(true)
+
+      const usersRow = root.querySelector('[data-key="users"]')
+      expect(usersRow.classList.contains("search-hidden")).toBe(false)
+
+      const addressRows = [...root.querySelectorAll('[data-key="address"]')]
+      const visibleAddress = addressRows.find((row) => !row.classList.contains("search-hidden"))
+      expect(visibleAddress).toBeDefined()
+      expect(visibleAddress.textContent).toContain("j.doe@company.com")
+
+      // The second, non-matching address row is hidden as well.
+      const hiddenRows = root.querySelectorAll(".data-row.search-hidden")
+      expect(hiddenRows.length).toBeGreaterThan(0)
+    })
+
+    it("should remove the filter when toggled off", () => {
+      search("j.doe")
+      const toggle = root.querySelector(".search-filter-toggle")
+
+      toggle.click()
+      expect(root.querySelectorAll(".data-row.search-hidden").length).toBeGreaterThan(0)
+
+      toggle.click()
+      expect(root.querySelectorAll(".data-row.search-hidden").length).toBe(0)
+    })
+
+    it("should remove the filter when the search is cleared", () => {
+      search("j.doe")
+      root.querySelector(".search-filter-toggle").click()
+      expect(root.querySelectorAll(".data-row.search-hidden").length).toBeGreaterThan(0)
+
+      search("")
+      expect(root.querySelectorAll(".data-row.search-hidden").length).toBe(0)
+      expect(root.querySelector(".search-count").textContent).toBe("")
+    })
+  })
 })

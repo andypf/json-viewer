@@ -75,7 +75,7 @@
   border-radius: 6px;
   padding: 8px 12px;
   flex: 1;
-  max-width: 300px;
+  max-width: 460px;
   transition: all 0.2s ease;
 }
 
@@ -100,10 +100,67 @@
   opacity: 0.6;
 }
 
+.toolbar .search-count {
+  font-size: 11px;
+  color: var(--base04);
+  white-space: nowrap;
+  min-width: 46px;
+  text-align: right;
+}
+
+.toolbar .search-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--base0D);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toolbar .search-button:hover:not(:disabled) {
+  background-color: var(--base02);
+}
+
+.toolbar .search-button:focus-visible {
+  outline: 2px solid var(--base0D);
+  outline-offset: 1px;
+}
+
+.toolbar .search-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.toolbar .search-filter-toggle.active {
+  background-color: var(--base02);
+}
+
+.toolbar .filter.icon {
+  width: 12px;
+  height: 10px;
+  background-color: var(--base0D);
+  clip-path: polygon(0 0, 100% 0, 60% 45%, 60% 100%, 40% 100%, 40% 45%);
+}
+
 .match {
   background-color: yellow; /* Hervorhebungsfarbe */
   font-weight: bold; /* Fettschrift, um den Treffer hervorzuheben */
   color: red; /* Textfarbe des Treffers */
+}
+
+.match.current-match {
+  background-color: var(--base09, orange);
+  color: var(--base00, black);
+  outline: 2px solid var(--base0D);
+  outline-offset: 1px;
 }
 
 .data-row {
@@ -118,6 +175,10 @@
 
 .data-row.expanded > .data-row {
   display: block;
+}
+
+.container.search-filter .data-row.search-hidden {
+  display: none;
 }
 
 .data-row .key-value-wrapper {

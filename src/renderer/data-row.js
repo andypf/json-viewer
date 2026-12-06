@@ -16,6 +16,8 @@ const DataRow = function ({
 }) {
   const row = document.createElement("div")
   this.maxLevel = level
+  this.selfMatch = false
+  this.subtreeMatch = false
 
   // Build the current path for this node
   const currentPath = path ? `${path}.${key}` : key !== "" ? String(key) : ""
@@ -347,7 +349,8 @@ const DataRow = function ({
   const search = (searchTerm) => {
     if (!searchOptimizer) {
       // Fallback: no optimizer available
-      return
+      this.selfMatch = false
+      return false
     }
 
     // Set search term in optimizer (it caches the RegExp)
@@ -360,6 +363,7 @@ const DataRow = function ({
 
     // Use the optimized highlighter
     const found = searchOptimizer.highlightInElements(searchElements)
+    this.selfMatch = found
 
     // if the search term was found, expand the row and all of its ancestors
     if (found && !row.classList.contains("expanded")) {
@@ -374,10 +378,11 @@ const DataRow = function ({
         ancestor = ancestor.parentElement && ancestor.parentElement.closest(".data-row")
       }
     }
+    return found
   }
 
   // this function updates the icon based on the expanded state
-  this.update = ({ expanded, indent, searchTerm }) => {
+  this.update = ({ expanded, indent, searchTerm, filterSearch }) => {
     if (indent !== undefined && level > 0) {
       row.style.paddingLeft = `${indent * 5}px`
     }
@@ -395,7 +400,16 @@ const DataRow = function ({
       search(searchTerm)
     }
 
-    if (childrenRows) childrenRows.forEach((r) => r.update({ expanded, indent, searchTerm }))
+    if (childrenRows) childrenRows.forEach((r) => r.update({ expanded, indent, searchTerm, filterSearch }))
+
+    // A row is visible in filter mode when it matches itself or has a
+    // descendant that matches. This keeps the path to every match visible.
+    if (filterSearch !== undefined && searchTerm !== undefined) {
+      const childMatch = childrenRows ? childrenRows.some((r) => r.subtreeMatch) : false
+      this.subtreeMatch = Boolean(this.selfMatch || childMatch)
+      const shouldHide = Boolean(filterSearch && searchTerm) && !this.subtreeMatch
+      row.classList.toggle("search-hidden", shouldHide)
+    }
   }
 
   this.element = row
