@@ -8,6 +8,7 @@ const Toolbar = function ({ expanded, indent, onChange, onSearch, showDetails })
 
   const toolbar = document.createElement("div")
   toolbar.className = "toolbar"
+  toolbar.setAttribute("part", "toolbar")
 
   // OPTIONS
   const options = document.createElement("div")

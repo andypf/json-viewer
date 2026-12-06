@@ -1,6 +1,19 @@
-import { dataType, escapeHtml } from "../data-helpers"
+import { dataType, isUrl } from "../data-helpers"
 
-const DataRow = function ({ key, value, expanded, indent, onToggleExpand, level = 0, parentRow, path = "", expandedPaths = null, onPathToggle = null, expandEmpty = true, tooltipPool = null, searchOptimizer = null }) {
+const DataRow = function ({
+  key,
+  value,
+  expanded,
+  indent,
+  onToggleExpand,
+  level = 0,
+  path = "",
+  expandedPaths = null,
+  onPathToggle = null,
+  expandEmpty = true,
+  tooltipPool = null,
+  searchOptimizer = null,
+}) {
   const row = document.createElement("div")
   this.maxLevel = level
 
@@ -32,6 +45,7 @@ const DataRow = function ({ key, value, expanded, indent, onToggleExpand, level 
   row.className = `data-row ${isExpanded ? "expanded" : ""}`
   row.dataset.key = key
   row.dataset.level = level
+  row.setAttribute("part", "row")
   if (level > 0) row.style.paddingLeft = `${indent * 5}px`
 
   const keyValueWrapper = document.createElement("span")
@@ -142,6 +156,7 @@ const DataRow = function ({ key, value, expanded, indent, onToggleExpand, level 
     keyEl = document.createElement("span")
     keyEl.className = `key clickable ${keyDataType === "number" ? "number" : ""}`
     keyEl.textContent = keyDataType === "number" ? key : `${key}`
+    keyEl.setAttribute("part", "key")
     keyEl.addEventListener("click", (event) => {
       toggleExpand(event.shiftKey)
     })
@@ -209,7 +224,6 @@ const DataRow = function ({ key, value, expanded, indent, onToggleExpand, level 
         expandEmpty,
         onToggleExpand,
         level: level + 1,
-        parentRow: row,
         path: currentPath,
         expandedPaths,
         onPathToggle,
@@ -245,17 +259,39 @@ const DataRow = function ({ key, value, expanded, indent, onToggleExpand, level 
     if (!["nan", "NaN", "undefined", "null"].includes(thisDataType)) {
       valueType = document.createElement("span")
       valueType.className = `type`
+      valueType.setAttribute("part", "value-type")
       valueType.textContent = thisDataType.toLowerCase()
     }
 
     const valueWrapper = document.createElement("span")
     valueWrapper.className = `value ${thisDataType.toLowerCase()}`
+    valueWrapper.setAttribute("part", "value")
     valueEl = document.createElement("span")
     valueEl.className = "value-data"
-    valueEl.textContent = thisDataType === "string" ? `"${escapeHtml(value)}"` : value
+    valueEl.setAttribute("part", "value-data")
+    valueEl.textContent = thisDataType === "string" ? `"${value}"` : value
     if (valueType) valueWrapper.appendChild(valueType)
     valueWrapper.appendChild(valueEl)
     keyValueWrapper.appendChild(valueWrapper)
+
+    // LINK ICON (only for http/https strings)
+    if (thisDataType === "string" && isUrl(value)) {
+      const linkIconWrapper = document.createElement("a")
+      linkIconWrapper.className = "icon-wrapper link-icon-wrapper"
+      linkIconWrapper.setAttribute("part", "link")
+      linkIconWrapper.setAttribute("href", value)
+      linkIconWrapper.setAttribute("target", "_blank")
+      linkIconWrapper.setAttribute("rel", "noopener noreferrer")
+      linkIconWrapper.setAttribute("title", "Open in new tab")
+      linkIconWrapper.setAttribute("aria-label", "Open URL in new tab")
+
+      const linkIcon = document.createElement("span")
+      linkIcon.className = "link icon"
+      linkIcon.textContent = "\u2197"
+      linkIconWrapper.appendChild(linkIcon)
+
+      keyValueWrapper.appendChild(linkIconWrapper)
+    }
   }
 
   // COPY ICON
@@ -265,10 +301,11 @@ const DataRow = function ({ key, value, expanded, indent, onToggleExpand, level 
 
   const copyIconWrapper = document.createElement("span")
   copyIconWrapper.className = "icon-wrapper"
+  copyIconWrapper.setAttribute("part", "copy")
   copyIconWrapper.addEventListener("click", () => {
     // Read copyWithKey from container's data attribute for performance
-    const container = row.closest('.container')
-    const copyWithKey = container?.dataset.copyWithKey === 'true'
+    const container = row.closest(".container")
+    const copyWithKey = container?.dataset.copyWithKey === "true"
 
     let textToCopy
 
@@ -324,11 +361,18 @@ const DataRow = function ({ key, value, expanded, indent, onToggleExpand, level 
     // Use the optimized highlighter
     const found = searchOptimizer.highlightInElements(searchElements)
 
-    // if the search term was found, expand the row
+    // if the search term was found, expand the row and all of its ancestors
     if (found && !row.classList.contains("expanded")) {
       toggleExpand()
-      // if the row has a parent, expand it too
-      if (parentRow) parentRow.classList.add("expanded")
+    }
+    if (found) {
+      // A match may be hidden inside several collapsed levels, so expand every
+      // ancestor instead of only the direct parent row.
+      let ancestor = row.parentElement && row.parentElement.closest(".data-row")
+      while (ancestor) {
+        ancestor.classList.add("expanded")
+        ancestor = ancestor.parentElement && ancestor.parentElement.closest(".data-row")
+      }
     }
   }
 

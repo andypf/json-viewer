@@ -1,7 +1,7 @@
 // This function checks if a string is a valid URL.
 export const isUrl = (string) => {
   // Quick validation to avoid noisy URL constructor exceptions in console
-  if (!string || typeof string !== 'string') return false
+  if (!string || typeof string !== "string") return false
 
   // Check if string starts with http:// or https://
   // This prevents URL constructor from throwing exceptions for non-URL strings
@@ -76,13 +76,3 @@ export const parseJson = (jsonString) => {
   // Parse the modified JSON string using the custom reviver function
   return JSON.parse(fixedJsonString, customReviver)
 }
-
-// This function escape HTML characters
-export const escapeHtml = (unsafe) => {
-  return unsafe
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-};

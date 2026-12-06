@@ -31,6 +31,8 @@ const DEFAULT_PARAMS = {
   expandIconType: "arrow",
   showCopy: true,
   showSize: true,
+  showLink: true,
+  showLineBreaks: false,
   preserveExpanded: false,
   expandEmpty: true,
   copyWithKey: false,
@@ -117,6 +119,14 @@ class JsonViewer extends HTMLElement {
 
   set showCopy(showCopy) {
     this.#validateAndUpdate("showCopy", showCopy, validateBoolean)
+  }
+
+  set showLink(showLink) {
+    this.#validateAndUpdate("showLink", showLink, validateBoolean)
+  }
+
+  set showLineBreaks(showLineBreaks) {
+    this.#validateAndUpdate("showLineBreaks", showLineBreaks, validateBoolean)
   }
 
   set preserveExpanded(value) {
@@ -213,6 +223,8 @@ class JsonViewer extends HTMLElement {
       showToolbar: this.#options.showToolbar,
       showSize: this.#options.showSize,
       showCopy: this.#options.showCopy,
+      showLink: this.#options.showLink,
+      showLineBreaks: this.#options.showLineBreaks,
       preserveExpanded: this.#options.preserveExpanded,
       expandEmpty: this.#options.expandEmpty,
       copyWithKey: this.#options.copyWithKey,

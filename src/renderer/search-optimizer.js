@@ -22,7 +22,7 @@ class SearchOptimizer {
     }
 
     // Escape special regex characters to prevent ReDoS attacks
-    const escapedTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const escapedTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
     this.currentRegex = new RegExp(escapedTerm, "gi")
   }
 
@@ -97,7 +97,7 @@ class SearchOptimizer {
   }
 }
 
-// Escape HTML helper (same as in data-helpers.js)
+// Escape HTML helper
 function escapeHtml(text) {
   const div = document.createElement("div")
   div.textContent = text

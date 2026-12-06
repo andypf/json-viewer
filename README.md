@@ -168,20 +168,22 @@ export default JsonViewer
 
 ## Options
 
-| Option                                | Type                           | Default Value   | Description                                                                                                                                                                           |
-| ------------------------------------- | ------------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `indent`                              | Number                         | 2               | The number of spaces used for indentation when rendering the JSON data.                                                                                                               |
-| `expanded`                            | Number or Boolean              | 1               | The initial depth to which the JSON data is expanded. You can also set it to `true` to fully expand the data, or `false` to collapse it.                                              |
-| `theme`                               | String or JSON Object          | "default-light" | The theme used for styling the JSON viewer. You can provide a JSON object with custom CSS variables. There are many [predefined themes](#themes)                                      |
-| `showDataTypes` (`show-data-types`)   | Boolean                        | true            | Whether to display data types (e.g., "string", "number") alongside the values.                                                                                                        |
-| `showToolbar` (`show-toolbar`)        | Boolean                        | false           | Whether to display the toolbar with expand and indent options and a searchbar.                                                                                                        |
-| `expandIconType` (`expand-icon-type`) | String                         | "arrow"         | The type of icons used for expanding and collapsing JSON nodes. You can choose "square", "circle" or "arrow".                                                                         |
-| `showCopy` (`show-copy`)              | Boolean                        | true            | Whether to show the copy button to copy the JSON data to the clipboard.                                                                                                               |
-| `copyWithKey` (`copy-with-key`)       | Boolean                        | false           | Whether to copy both key and value (`"key": value`) or just the value when clicking the copy button. When `false` (default), only the value is copied for backward compatibility.    |
-| `showSize` (`show-size`)              | Boolean                        | true            | Whether to display the size (number of characters) of the JSON data.                                                                                                                  |
-| `expandEmpty` (`expand-empty`)        | Boolean                        | true            | Whether to automatically expand empty objects and arrays. When `false`, empty collections remain collapsed regardless of the `expanded` level, but can still be manually expanded.     |
-| `preserveExpanded` (`preserve-expanded`) | Boolean                     | false           | Whether to preserve the expanded/collapsed state of nodes when the data is updated.                                                                                                   |
-| `data`                                | Stringified JSON or URL String | (Not specified) | The JSON data to be visualized. You can provide it as a stringified JSON or a URL string. Alternatively, you can pass the data via the API as an object or as content within the tag. |
+| Option                                   | Type                           | Default Value   | Description                                                                                                                                                                           |
+| ---------------------------------------- | ------------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `indent`                                 | Number                         | 2               | The number of spaces used for indentation when rendering the JSON data.                                                                                                               |
+| `expanded`                               | Number or Boolean              | 1               | The initial depth to which the JSON data is expanded. You can also set it to `true` to fully expand the data, or `false` to collapse it.                                              |
+| `theme`                                  | String or JSON Object          | "default-light" | The theme used for styling the JSON viewer. You can provide a JSON object with custom CSS variables. There are many [predefined themes](#themes)                                      |
+| `showDataTypes` (`show-data-types`)      | Boolean                        | true            | Whether to display data types (e.g., "string", "number") alongside the values.                                                                                                        |
+| `showToolbar` (`show-toolbar`)           | Boolean                        | false           | Whether to display the toolbar with expand and indent options and a searchbar.                                                                                                        |
+| `expandIconType` (`expand-icon-type`)    | String                         | "arrow"         | The type of icons used for expanding and collapsing JSON nodes. You can choose "square", "circle" or "arrow".                                                                         |
+| `showCopy` (`show-copy`)                 | Boolean                        | true            | Whether to show the copy button to copy the JSON data to the clipboard.                                                                                                               |
+| `showLink` (`show-link`)                 | Boolean                        | true            | Whether HTTP/HTTPS string values get an icon to open them in a new tab.                                                                                                               |
+| `showLineBreaks` (`show-line-breaks`)    | Boolean                        | false           | Whether line breaks inside string values are displayed instead of being collapsed into spaces.                                                                                        |
+| `copyWithKey` (`copy-with-key`)          | Boolean                        | false           | Whether to copy both key and value (`"key": value`) or just the value when clicking the copy button. When `false` (default), only the value is copied for backward compatibility.     |
+| `showSize` (`show-size`)                 | Boolean                        | true            | Whether to display the size (number of characters) of the JSON data.                                                                                                                  |
+| `expandEmpty` (`expand-empty`)           | Boolean                        | true            | Whether to automatically expand empty objects and arrays. When `false`, empty collections remain collapsed regardless of the `expanded` level, but can still be manually expanded.    |
+| `preserveExpanded` (`preserve-expanded`) | Boolean                        | false           | Whether to preserve the expanded/collapsed state of nodes when the data is updated.                                                                                                   |
+| `data`                                   | Stringified JSON or URL String | (Not specified) | The JSON data to be visualized. You can provide it as a stringified JSON or a URL string. Alternatively, you can pass the data via the API as an object or as content within the tag. |
 
 ## Toolbar Functions
 
@@ -277,6 +279,31 @@ The "theme" option allows you to choose from various themes:
 - zenburn
 
 ### Customizations
+
+### Styling with CSS (Shadow DOM)
+
+The viewer renders inside a shadow root, so global CSS selectors cannot reach its
+internal elements. Use `::part()` or CSS custom properties instead:
+
+```css
+/* Style exposed parts */
+andypf-json-viewer::part(key) {
+  color: hotpink;
+}
+andypf-json-viewer::part(value-data) {
+  word-break: normal;
+  white-space: pre-wrap;
+}
+
+/* Common layout knobs */
+andypf-json-viewer {
+  --json-viewer-word-break: break-word; /* default: anywhere */
+  --json-viewer-row-align: flex-start; /* default: flex-start */
+}
+```
+
+Available parts: `container`, `toolbar`, `row`, `key`, `value`, `value-data`,
+`value-type`, `copy`, `link`.
 
 ### Custom Theme Customization
 

@@ -6,6 +6,7 @@ import SearchOptimizer from "./search-optimizer"
 function Container(root, options = {}) {
   const containerElem = document.createElement("div")
   containerElem.className = "container"
+  containerElem.setAttribute("part", "container")
   containerElem.dataset.copyWithKey = "false" // Store as data attribute
   root.appendChild(containerElem)
   let dataRow = null
@@ -22,7 +23,21 @@ function Container(root, options = {}) {
   // Create search optimizer for better search performance
   const searchOptimizer = new SearchOptimizer()
 
-  this.update = ({ data, expanded, indent, expandIconType, showDataTypes, showToolbar, showSize, showCopy, preserveExpanded, expandEmpty, copyWithKey }) => {
+  this.update = ({
+    data,
+    expanded,
+    indent,
+    expandIconType,
+    showDataTypes,
+    showToolbar,
+    showSize,
+    showCopy,
+    showLink,
+    showLineBreaks,
+    preserveExpanded,
+    expandEmpty,
+    copyWithKey,
+  }) => {
     // Handle preserveExpanded option
     if (preserveExpanded !== undefined) {
       cache.preserveExpanded = preserveExpanded
@@ -47,13 +62,15 @@ function Container(root, options = {}) {
         cache.dataComapreString = newDataCompareString
 
         // Callback to track expansion state changes
-        const onPathToggle = cache.preserveExpanded ? (path, isExpanded) => {
-          if (isExpanded) {
-            expandedPaths.add(path)
-          } else {
-            expandedPaths.delete(path)
-          }
-        } : null
+        const onPathToggle = cache.preserveExpanded
+          ? (path, isExpanded) => {
+              if (isExpanded) {
+                expandedPaths.add(path)
+              } else {
+                expandedPaths.delete(path)
+              }
+            }
+          : null
 
         dataRow = new DataRow({
           key: "",
@@ -127,6 +144,16 @@ function Container(root, options = {}) {
     if (showCopy !== undefined && cache.showCopy !== showCopy) {
       cache.showCopy = showCopy
       containerElem.classList.toggle("show-copy", showCopy)
+    }
+    // SHOW LINK
+    if (showLink !== undefined && cache.showLink !== showLink) {
+      cache.showLink = showLink
+      containerElem.classList.toggle("show-link", showLink)
+    }
+    // SHOW LINE BREAKS
+    if (showLineBreaks !== undefined && cache.showLineBreaks !== showLineBreaks) {
+      cache.showLineBreaks = showLineBreaks
+      containerElem.classList.toggle("show-line-breaks", showLineBreaks)
     }
     // SHOW SIZE
     if (showSize !== undefined && cache.showSize !== showSize) {

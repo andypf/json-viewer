@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9.0] - 2026-12-06
+
+### Fixed
+- String values containing `&`, `<`, `>`, `"` or `'` are rendered literally
+  again instead of as HTML entities, and can be found by the search (#83)
+- Searching inside deeply nested, collapsed structures now expands every
+  ancestor of a match, not only the direct parent (#23)
+- Long values wrap at word boundaries instead of breaking in the middle of a
+  word, and keys are aligned to the top of multi-line rows (#18)
+
+### Added
+- `showLineBreaks` (`show-line-breaks`) option to display line breaks inside
+  string values (#76)
+- `showLink` (`show-link`) option that adds an icon to HTTP/HTTPS string
+  values to open them in a new tab (#35)
+- `::part()` hooks (`container`, `toolbar`, `row`, `key`, `value`,
+  `value-data`, `value-type`, `copy`, `link`) and the CSS custom properties
+  `--json-viewer-word-break` and `--json-viewer-row-align` for styling inside
+  the shadow DOM (#18)
+
 ## [2.8.1] - 2026-10-27
 
 ### Security

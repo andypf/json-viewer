@@ -136,6 +136,42 @@ describe("Container", () => {
     renderer.update({ showSize: false })
     expect(root.children[0].classList.contains("show-size")).toBe(false)
   })
+  it("should add the class 'show-link'", () => {
+    let root = document.createElement("div")
+    const renderer = new Container(root)
+    renderer.update({ showLink: true })
+    expect(root.children[0].classList.contains("show-link")).toBe(true)
+  })
+  it("should remove the class 'show-link'", () => {
+    let root = document.createElement("div")
+    const renderer = new Container(root)
+    root.children[0].classList.add("show-link")
+    renderer.update({ showLink: false })
+    expect(root.children[0].classList.contains("show-link")).toBe(false)
+  })
+  it("should add the class 'show-line-breaks'", () => {
+    let root = document.createElement("div")
+    const renderer = new Container(root)
+    renderer.update({ showLineBreaks: true })
+    expect(root.children[0].classList.contains("show-line-breaks")).toBe(true)
+  })
+  it("should remove the class 'show-line-breaks'", () => {
+    let root = document.createElement("div")
+    const renderer = new Container(root)
+    root.children[0].classList.add("show-line-breaks")
+    renderer.update({ showLineBreaks: false })
+    expect(root.children[0].classList.contains("show-line-breaks")).toBe(false)
+  })
+  it("should not re-render the container node if only showLink or showLineBreaks has changed", () => {
+    let root = document.createElement("div")
+    const renderer = new Container(root)
+    const container = root.children[0]
+    const spy = jest.spyOn(container, "replaceChildren")
+
+    renderer.update({ data: { name: "Johny" } })
+    renderer.update({ showLink: false, showLineBreaks: true })
+    expect(spy).toHaveBeenCalledTimes(1)
+  })
   it("should set the expand icon type to 'square'", () => {
     let root = document.createElement("div")
     const renderer = new Container(root)
