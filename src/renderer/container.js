@@ -23,6 +23,72 @@ function Container(root, options = {}) {
   // Create search optimizer for better search performance
   const searchOptimizer = new SearchOptimizer()
 
+  // Search state (query, filter mode, matches and current navigation index)
+  let currentSearchTerm = ""
+  let searchFilterEnabled = false
+  let searchMatches = []
+  let currentMatchIndex = -1
+
+  const updateSearchInfo = () => {
+    if (toolbar) {
+      toolbar.setSearchInfo({ current: currentMatchIndex, total: searchMatches.length })
+    }
+  }
+
+  const collectSearchMatches = () => {
+    searchMatches.forEach((el) => el.classList.remove("current-match"))
+    searchMatches = [...containerElem.querySelectorAll(".match")]
+    currentMatchIndex = -1
+    updateSearchInfo()
+  }
+
+  const navigateSearch = (direction) => {
+    if (searchMatches.length === 0) return
+
+    if (currentMatchIndex >= 0 && searchMatches[currentMatchIndex]) {
+      searchMatches[currentMatchIndex].classList.remove("current-match")
+    }
+
+    if (currentMatchIndex === -1) {
+      currentMatchIndex = direction > 0 ? 0 : searchMatches.length - 1
+    } else {
+      currentMatchIndex = (currentMatchIndex + direction + searchMatches.length) % searchMatches.length
+    }
+
+    const match = searchMatches[currentMatchIndex]
+    match.classList.add("current-match")
+
+    // Make sure the match is visible, even if it was collapsed manually.
+    let ancestor = match.closest(".data-row")
+    while (ancestor) {
+      ancestor.classList.add("expanded")
+      ancestor = ancestor.parentElement && ancestor.parentElement.closest(".data-row")
+    }
+
+    if (typeof match.scrollIntoView === "function") {
+      match.scrollIntoView({ block: "center", behavior: "smooth" })
+    }
+
+    updateSearchInfo()
+  }
+
+  const applySearch = (searchTerm) => {
+    currentSearchTerm = searchTerm
+    if (dataRow) {
+      dataRow.update({ searchTerm, filterSearch: searchFilterEnabled })
+    }
+    collectSearchMatches()
+  }
+
+  const applyFilter = (enabled) => {
+    searchFilterEnabled = enabled
+    containerElem.classList.toggle("search-filter", enabled)
+    if (dataRow) {
+      dataRow.update({ searchTerm: currentSearchTerm, filterSearch: enabled })
+    }
+    collectSearchMatches()
+  }
+
   this.update = ({
     data,
     expanded,
@@ -103,6 +169,7 @@ function Container(root, options = {}) {
           toolbar = new Toolbar({
             expanded: cache.expanded,
             indent: cache.indent,
+            filterSearch: searchFilterEnabled,
             onChange: ({ expanded, indent, showDetails }) => {
               const options = { expanded, indent }
               if (showDetails !== undefined) {
@@ -113,12 +180,14 @@ function Container(root, options = {}) {
 
               this.update(options)
             },
-            onSearch: (searchTerm) => {
-              if (dataRow) dataRow.update({ searchTerm })
-            },
+            onSearch: applySearch,
+            onNavigate: navigateSearch,
+            onFilterChange: applyFilter,
           })
         if (dataRow) toolbar.maxExpandLevel = dataRow.maxLevel
+        containerElem.classList.toggle("search-filter", searchFilterEnabled)
         containerElem.prepend(toolbar.element)
+        if (dataRow) applySearch(currentSearchTerm)
       } else {
         const element = containerElem.querySelector(".toolbar")
         if (element) element.remove()

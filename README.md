@@ -26,6 +26,8 @@ For a live demonstration of **json-viewer**, please visit our [demo](https://pfa
 - Utilizes modern web technologies like Web Components and Shadow DOM.
 - Easy integration into existing projects.
 - Customizable presentation and configuration.
+- Powerful search with match count, previous/next navigation and an optional
+  filter mode that shows only matching rows and their path.
 
 ## Installation
 
@@ -195,6 +197,12 @@ If the toolbar is enabled, users have access to the following functions:
 - Indent: Increase the indentation level by one (+1).
 - Indent: Decrease the indentation level by one (-1).
 - Search: Search for specific elements within the JSON.
+- Search navigation: Shows the number of matches and lets you jump to the
+  previous/next match with the arrow buttons, `Enter` (next) or
+  `Shift+Enter` (previous).
+- Search filter: The funnel button hides all rows that do not match the search
+  and keeps the keys/structural rows leading to each match visible.
+- Clear search: `Escape` clears the search and resets the highlighting.
 
 ## Themes
 
