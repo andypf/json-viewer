@@ -180,4 +180,73 @@ describe("DataRow", () => {
     root.appendChild(row.element)
     expect(root.querySelectorAll(".match").length).toBe(1)
   })
+
+  // Issue #83: string values must not be HTML-escaped before rendering
+  it("should render HTML special characters in string values literally", () => {
+    const row = new DataRow({
+      key: "note",
+      value: `it's "quoted" & 1 < 2 > 0`,
+    })
+    const valueData = row.element.querySelector(".value-data")
+    expect(valueData.textContent).toBe(`"it's "quoted" & 1 < 2 > 0"`)
+    expect(valueData.textContent).not.toContain("&amp;")
+    expect(valueData.textContent).not.toContain("&quot;")
+    expect(valueData.textContent).not.toContain("&lt;")
+  })
+
+  it("should find string values containing special characters when searching", () => {
+    const searchOptimizer = new SearchOptimizer()
+    const row = new DataRow({
+      key: "link",
+      value: "https://example.com/?a=1&b=2",
+      searchOptimizer,
+    })
+    row.update({ searchTerm: "a=1&b=2" })
+
+    const match = row.element.querySelector(".value-data .match")
+    expect(match).not.toBeNull()
+    expect(match.textContent).toBe("a=1&b=2")
+  })
+
+  // Issue #23: a match may be hidden several collapsed levels deep
+  it("should expand all ancestor rows when a search match is found", () => {
+    const searchOptimizer = new SearchOptimizer()
+    const row = new DataRow({
+      value: { a: { b: { c: "needle" } } },
+      expanded: 0,
+      searchOptimizer,
+    })
+    row.update({ searchTerm: "needle" })
+
+    const root = document.createElement("div")
+    root.appendChild(row.element)
+    const rows = root.querySelectorAll(".data-row")
+    expect(rows.length).toBe(4)
+    rows.forEach((r) => expect(r.classList.contains("expanded")).toBe(true))
+  })
+
+  // Issue #35: URL values get an icon that opens them in a new tab
+  it("should render an open-link icon for URL string values", () => {
+    const row = new DataRow({ key: "url", value: "https://example.com/?a=1&b=2" })
+    const link = row.element.querySelector(".link-icon-wrapper")
+
+    expect(link).not.toBeNull()
+    expect(link.tagName).toBe("A")
+    expect(link.getAttribute("href")).toBe("https://example.com/?a=1&b=2")
+    expect(link.getAttribute("target")).toBe("_blank")
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer")
+  })
+
+  it("should not render an open-link icon for non-URL values", () => {
+    const row = new DataRow({ key: "name", value: "not a url" })
+    expect(row.element.querySelector(".link-icon-wrapper")).toBeNull()
+  })
+
+  // Issue #18: expose parts so consumers can style elements through the shadow DOM
+  it("should expose key and value elements as CSS parts", () => {
+    const row = new DataRow({ key: "name", value: "John" })
+    expect(row.element.querySelector('[part="key"]')).not.toBeNull()
+    expect(row.element.querySelector('[part="value"]')).not.toBeNull()
+    expect(row.element.querySelector('[part="value-data"]')).not.toBeNull()
+  })
 })

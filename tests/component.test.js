@@ -178,4 +178,28 @@ describe("JsonViewer", () => {
     expect(jsonViewer.options.preserveExpanded).not.toEqual("invalid")
     expect(console.warn).toHaveBeenCalledWith(expect.anything(), expect.stringContaining("should be a boolean"))
   })
+
+  it("should set showLink", () => {
+    const jsonViewer = document.createElement("andypf-json-viewer")
+    jsonViewer.showLink = false
+    expect(jsonViewer.options.showLink).toEqual(false)
+  })
+
+  it("should set showLink as string", () => {
+    const jsonViewer = document.createElement("andypf-json-viewer")
+    jsonViewer.showLink = "false"
+    expect(jsonViewer.options.showLink).toEqual(false)
+  })
+
+  it("should set showLineBreaks", () => {
+    const jsonViewer = document.createElement("andypf-json-viewer")
+    jsonViewer.showLineBreaks = true
+    expect(jsonViewer.options.showLineBreaks).toEqual(true)
+  })
+
+  it("should set showLineBreaks as string", () => {
+    const jsonViewer = document.createElement("andypf-json-viewer")
+    jsonViewer.showLineBreaks = "true"
+    expect(jsonViewer.options.showLineBreaks).toEqual(true)
+  })
 })

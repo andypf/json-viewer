@@ -5,6 +5,7 @@ const defaultShowDataTypes = true
 const defaultShowToolbar = true
 const defaultShowSize = true
 const defaultShowCopy = true
+const defaultShowLineBreaks = false
 const defaultExpandIconType = "square"
 const defaultExpandEmpty = false
 const defaultCopyWithKey = false
@@ -18,11 +19,13 @@ jsonViewer.theme = defaultTheme
 jsonViewer.showToolbar = defaultShowToolbar
 jsonViewer.showSize = defaultShowSize
 jsonViewer.showCopy = defaultShowCopy
+jsonViewer.showLineBreaks = defaultShowLineBreaks
 jsonViewer.expandIconType = defaultExpandIconType
 jsonViewer.expandEmpty = defaultExpandEmpty
 jsonViewer.copyWithKey = defaultCopyWithKey
 jsonViewer.data = {
   string: "this is a test",
+  multiline: "First line\nSecond line\nThird line with some more text",
   integer: 42,
   array: [1, 2, 3, "test", NaN],
   emptyArray: [],
@@ -153,6 +156,13 @@ const showCopyCheckbox = document.getElementById("show-copy")
 showCopyCheckbox.checked = defaultShowCopy
 showCopyCheckbox.addEventListener("change", function () {
   jsonViewer.showCopy = this.checked
+  updateOutput()
+})
+
+const showLineBreaksCheckbox = document.getElementById("show-line-breaks")
+showLineBreaksCheckbox.checked = defaultShowLineBreaks
+showLineBreaksCheckbox.addEventListener("change", function () {
+  jsonViewer.showLineBreaks = this.checked
   updateOutput()
 })
 
