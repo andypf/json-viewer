@@ -1,8 +1,12 @@
 allowBuilds:
+  "@parcel/watcher": false
   esbuild: true
 
 overrides:
-  minimatch: 10.2.4
+  minimatch: ">=11.0.8"
+  glob: "^14.0.6"
+  cross-spawn: "^7.1.1"
+  ws: "^8.23.0"
   flatted: ">=3.4.2"
   js-yaml: ">=4.3.2"
   brace-expansion: ">=5.0.12"
