@@ -50,36 +50,36 @@ describe("SearchOptimizer", () => {
       const optimizer = new SearchOptimizer()
       const el = document.createElement("span")
       // user-supplied JSON value containing markup
-      el.textContent = '<img src=x onerror=alert(1)>'
+      el.textContent = "<img src=x onerror=alert(1)>"
       optimizer.setSearchTerm("")
       optimizer.highlightInElement(el)
       // must not create a real <img> element
       expect(el.querySelector("img")).toBeNull()
       expect(el.children.length).toBe(0)
-      expect(el.textContent).toBe('<img src=x onerror=alert(1)>')
+      expect(el.textContent).toBe("<img src=x onerror=alert(1)>")
     })
 
     it("does NOT interpret HTML when resetting after a non-matching search", () => {
       const optimizer = new SearchOptimizer()
       const el = document.createElement("span")
-      el.textContent = '<script>alert(1)</script>'
+      el.textContent = "<script>alert(1)</script>"
       optimizer.setSearchTerm("nomatch")
       optimizer.highlightInElement(el)
       expect(el.querySelector("script")).toBeNull()
       expect(el.children.length).toBe(0)
-      expect(el.textContent).toBe('<script>alert(1)</script>')
+      expect(el.textContent).toBe("<script>alert(1)</script>")
     })
 
     it("escapes HTML in the surrounding text when a match is highlighted", () => {
       const optimizer = new SearchOptimizer()
       const el = document.createElement("span")
-      el.textContent = '<b>find</b>'
+      el.textContent = "<b>find</b>"
       optimizer.setSearchTerm("find")
       optimizer.highlightInElement(el)
       // only the controlled .match span may be an element; no <b> injected
       expect(el.querySelector("b")).toBeNull()
       expect(el.querySelectorAll(".match").length).toBe(1)
-      expect(el.textContent).toBe('<b>find</b>')
+      expect(el.textContent).toBe("<b>find</b>")
     })
   })
 })

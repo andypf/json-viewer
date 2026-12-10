@@ -1,4 +1,5 @@
 import globals from "globals"
+import { fixupConfigRules } from "@eslint/compat"
 import pluginJs from "@eslint/js"
 import pluginReact from "eslint-plugin-react"
 import jest from "eslint-plugin-jest"
@@ -20,7 +21,7 @@ export default [
     },
   },
   pluginJs.configs.recommended,
-  pluginReact.configs.flat.recommended,
+  ...fixupConfigRules(pluginReact.configs.flat.recommended),
   // ######### JEST ##########
   // {
   //   files: ["**/*.test.js", "**/*.config.js", "__tests__/**", "test/__mocks__/**"],

@@ -8,7 +8,7 @@ describe("expandEmpty feature", () => {
   })
 
   it("should expand empty objects/arrays by default", () => {
-    const container = new Container(root, {
+    new Container(root, {
       data: { empty: {}, items: [] },
       expanded: true,
     })
@@ -23,7 +23,7 @@ describe("expandEmpty feature", () => {
   })
 
   it("should not expand empty objects/arrays when expandEmpty is false", () => {
-    const container = new Container(root, {
+    new Container(root, {
       data: { empty: {}, items: [] },
       expanded: true,
       expandEmpty: false,
@@ -38,16 +38,17 @@ describe("expandEmpty feature", () => {
 
     // Check that child empty collections are not expanded
     const childRows = Array.from(rows).slice(1)
-    childRows.forEach(row => {
+    const emptyChildRows = childRows.filter((row) => {
       const itemsSize = row.querySelector(".items-size")
-      if (itemsSize && itemsSize.textContent === "0 items") {
-        expect(row.classList.contains("expanded")).toBe(false)
-      }
+      return itemsSize && itemsSize.textContent === "0 items"
+    })
+    emptyChildRows.forEach((row) => {
+      expect(row.classList.contains("expanded")).toBe(false)
     })
   })
 
   it("should expand non-empty collections when expandEmpty is false", () => {
-    const container = new Container(root, {
+    new Container(root, {
       data: { empty: {}, notEmpty: { a: 1 } },
       expanded: true,
       expandEmpty: false,
@@ -56,7 +57,7 @@ describe("expandEmpty feature", () => {
     const rows = root.querySelectorAll(".data-row")
 
     // Find the notEmpty row
-    const notEmptyRow = Array.from(rows).find(row => {
+    const notEmptyRow = Array.from(rows).find((row) => {
       const keyEl = row.querySelector(".key")
       return keyEl && keyEl.textContent === "notEmpty"
     })
@@ -66,7 +67,7 @@ describe("expandEmpty feature", () => {
   })
 
   it("should allow manual expansion of empty collections even when expandEmpty is false", () => {
-    const container = new Container(root, {
+    new Container(root, {
       data: { empty: {} },
       expanded: true,
       expandEmpty: false,
@@ -75,7 +76,7 @@ describe("expandEmpty feature", () => {
     const rows = root.querySelectorAll(".data-row")
 
     // Find the empty row (should be at level 1, not level 0)
-    const emptyRow = Array.from(rows).find(row => {
+    const emptyRow = Array.from(rows).find((row) => {
       const keyEl = row.querySelector(":scope > .key-value-wrapper > .key")
       const itemsSize = row.querySelector(":scope > .key-value-wrapper > .items-size")
       return keyEl && keyEl.textContent === "empty" && itemsSize && itemsSize.textContent === "0 items"
@@ -86,10 +87,9 @@ describe("expandEmpty feature", () => {
 
     // Click to expand
     const expandIcon = emptyRow.querySelector(".expand.icon")
-    if (expandIcon) {
-      expandIcon.click()
-      // After clicking, it should be expanded
-      expect(emptyRow.classList.contains("expanded")).toBe(true)
-    }
+    expect(expandIcon).not.toBeNull()
+    expandIcon.click()
+    // After clicking, it should be expanded
+    expect(emptyRow.classList.contains("expanded")).toBe(true)
   })
 })
