@@ -232,14 +232,14 @@ describe("Container", () => {
       const initialData = {
         users: [
           { name: "Alice", age: 30 },
-          { name: "Bob", age: 25 }
-        ]
+          { name: "Bob", age: 25 },
+        ],
       }
 
       renderer.update({
         data: initialData,
         expanded: 1,
-        preserveExpanded: true
+        preserveExpanded: true,
       })
 
       // Expand the users array manually
@@ -255,13 +255,13 @@ describe("Container", () => {
       const updatedData = {
         users: [
           { name: "Alice", age: 31 }, // age changed
-          { name: "Bob", age: 26 }    // age changed
-        ]
+          { name: "Bob", age: 26 }, // age changed
+        ],
       }
 
       renderer.update({
         data: updatedData,
-        preserveExpanded: true
+        preserveExpanded: true,
       })
 
       // The users row should still exist after update
@@ -274,13 +274,13 @@ describe("Container", () => {
       const renderer = new Container(root)
 
       const data = {
-        users: [{ name: "Alice" }]
+        users: [{ name: "Alice" }],
       }
 
       renderer.update({
         data: data,
         expanded: 1,
-        preserveExpanded: false
+        preserveExpanded: false,
       })
 
       // Expand manually
@@ -292,7 +292,7 @@ describe("Container", () => {
       // Update data - should reset expansion
       renderer.update({
         data: { users: [{ name: "Bob" }] },
-        preserveExpanded: false
+        preserveExpanded: false,
       })
 
       // New render means new elements, old manual expansion is lost
@@ -307,17 +307,17 @@ describe("Container", () => {
       // Initial data with nested structure
       const initialData = {
         users: [{ name: "Alice" }],
-        settings: { theme: "dark" }
+        settings: { theme: "dark" },
       }
 
       renderer.update({
         data: initialData,
-        preserveExpanded: true
+        preserveExpanded: true,
       })
 
       // Update with data that removes the settings key
       const updatedData = {
-        users: [{ name: "Bob" }]
+        users: [{ name: "Bob" }],
         // settings is removed
       }
 
@@ -325,7 +325,7 @@ describe("Container", () => {
       expect(() => {
         renderer.update({
           data: updatedData,
-          preserveExpanded: true
+          preserveExpanded: true,
         })
       }).not.toThrow()
     })
