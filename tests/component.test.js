@@ -240,11 +240,15 @@ describe("JsonViewer", () => {
 
   it("should clear the rendered data when data is set to null", () => {
     const jsonViewer = document.createElement("andypf-json-viewer")
+    jsonViewer.showToolbar = true
     jsonViewer.data = { name: "John" }
+    jsonViewer.search("John")
     expect(jsonViewer.shadowRoot.querySelector(".data-row")).not.toBeNull()
+    expect(jsonViewer.shadowRoot.querySelector(".search-input").value).toBe("John")
 
     jsonViewer.data = null
     expect(jsonViewer.shadowRoot.querySelector(".data-row")).toBeNull()
+    expect(jsonViewer.shadowRoot.querySelector(".search-input").value).toBe("")
   })
 
   it("should expose the current data through the data getter", () => {

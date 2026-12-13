@@ -130,6 +130,9 @@ function Container(root, options = {}) {
       currentSearchTerm = ""
       searchMatches = []
       currentMatchIndex = -1
+      if (toolbar) {
+        toolbar.setSearchTerm("")
+      }
       updateSearchInfo()
     } else if (data !== undefined) {
       const newDataCompareString = JSON.stringify(data)
@@ -259,11 +262,17 @@ function Container(root, options = {}) {
   }
 
   this.expandAll = () => {
-    if (dataRow) dataRow.expandAll(true)
+    if (!dataRow) return
+    dataRow.expandAll(true)
+    cache.expanded = dataRow.maxLevel
+    if (toolbar) toolbar.expanded = dataRow.maxLevel
   }
 
   this.collapseAll = () => {
-    if (dataRow) dataRow.expandAll(false)
+    if (!dataRow) return
+    dataRow.expandAll(false)
+    cache.expanded = 0
+    if (toolbar) toolbar.expanded = 0
   }
 
   this.search = (term) => {

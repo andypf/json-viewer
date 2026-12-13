@@ -245,6 +245,7 @@ export class JsonViewer extends HTMLElement {
             this.#render()
           })
           .catch((error) => {
+            if (this.#fetchController !== controller) return
             if (error.name !== "AbortError") {
               this.#warn(`Attribute data: failed to load ${newData}: ${error.message}`)
             }
