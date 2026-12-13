@@ -1427,6 +1427,19 @@ const themes = {
 
 export const availableThemes = Object.keys(themes)
 
+const CSS_VARIABLE_PATTERN = /^var\(\s*--[\w-]+\s*\)$/
+
+const isSafeThemeValue = (value) => {
+  if (typeof value !== "string" || value.trim() === "") return false
+  // Prevent breaking out of the generated declaration block.
+  if (/[;{}<>]/.test(value)) return false
+  if (CSS_VARIABLE_PATTERN.test(value)) return true
+  if (typeof CSS !== "undefined" && typeof CSS.supports === "function") {
+    return CSS.supports("color", value)
+  }
+  return true
+}
+
 export const themeStyles = (nameOrObject) => {
   let theme
   if (typeof nameOrObject === "string") {
@@ -1442,7 +1455,17 @@ export const themeStyles = (nameOrObject) => {
     theme = nameOrObject
   }
 
-  return `.container{${Object.keys(theme)
-    .map((key) => `--${key}: ${theme[key]};`)
-    .join("")}}`
+  const entries = Object.entries(theme)
+  const normalizedEntries = entries.map(([key, value]) => {
+    const match = /^base0([0-9a-f])$/i.exec(key)
+    if (!match) {
+      throw new Error(`Invalid theme value for ${key}`)
+    }
+    if (!isSafeThemeValue(value)) {
+      throw new Error(`Invalid theme value for ${key}`)
+    }
+    return [`base0${match[1].toUpperCase()}`, value]
+  })
+
+  return `:host{${normalizedEntries.map(([key, value]) => `--${key}: ${value};`).join("")}}`
 }

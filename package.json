@@ -4,6 +4,34 @@
   "description": "A javascript library to visualize json nicely",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
+    },
+    "./react": {
+      "import": "./dist/esm/react/JsonViewer.js",
+      "require": "./dist/cjs/react/JsonViewer.js"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "doc",
+    "README.md",
+    "LICENSE.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": true,
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
   "keywords": [
     "react-json",
     "react-json-tree",
@@ -34,7 +62,6 @@
   },
   "author": "Andreas Pfau",
   "license": "MIT",
-  "packedSize": 37.9,
   "devDependencies": {
     "@babel/core": "^7.29.7",
     "@babel/preset-env": "^7.29.7",

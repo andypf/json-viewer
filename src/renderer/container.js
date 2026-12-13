@@ -121,7 +121,17 @@ function Container(root, options = {}) {
     }
 
     // DATA
-    if (data !== undefined && data !== null) {
+    if (data === null) {
+      cache.dataComapreString = null
+      if (dataRow) {
+        dataRow.element.remove()
+        dataRow = null
+      }
+      currentSearchTerm = ""
+      searchMatches = []
+      currentMatchIndex = -1
+      updateSearchInfo()
+    } else if (data !== undefined) {
       const newDataCompareString = JSON.stringify(data)
       // if data has not changed, do nothing
       if (cache.dataComapreString !== newDataCompareString) {
@@ -245,6 +255,22 @@ function Container(root, options = {}) {
       containerElem.classList.add(`expand-icon-${expandIconType}`)
       containerElem.classList.remove(`expand-icon-${cache.expandIconType}`)
       cache.expandIconType = expandIconType
+    }
+  }
+
+  this.expandAll = () => {
+    if (dataRow) dataRow.expandAll(true)
+  }
+
+  this.collapseAll = () => {
+    if (dataRow) dataRow.expandAll(false)
+  }
+
+  this.search = (term) => {
+    if (toolbar) {
+      toolbar.setSearchTerm(term)
+    } else {
+      applySearch(term)
     }
   }
 

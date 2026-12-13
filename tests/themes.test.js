@@ -9,8 +9,8 @@ describe("themeStyles", () => {
     expect(typeof themeStyles(availableThemes[0])).toBe("string")
   })
 
-  it("should return a string containing .container", () => {
-    expect(themeStyles(availableThemes[0])).toContain(".container")
+  it("should return a string containing :host", () => {
+    expect(themeStyles(availableThemes[0])).toContain(":host")
   })
 
   it("should return a string containing the 16 base colors", () => {
@@ -38,5 +38,17 @@ describe("themeStyles", () => {
     }
 
     expect(themeStyles(customTheme)).toMatch(/--base00.+--base01.+--base02.+--base0F/)
+  })
+
+  it("should normalize lowercase theme keys", () => {
+    expect(themeStyles({ base0a: "#000000" })).toContain("--base0A: #000000")
+  })
+
+  it("should reject invalid theme keys", () => {
+    expect(() => themeStyles({ "not-a-base-color": "#000000" })).toThrow("Invalid theme value")
+  })
+
+  it("should reject values that could break out of the declaration block", () => {
+    expect(() => themeStyles({ base00: "#000000; } body { display: none" })).toThrow("Invalid theme value")
   })
 })

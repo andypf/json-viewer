@@ -1,4 +1,4 @@
-import "../src/component.js"
+import { JsonViewer } from "../src/index.js"
 
 globalThis.console.warn = jest.fn()
 
@@ -8,6 +8,11 @@ describe("JsonViewer", () => {
     expect(jsonViewer).toBeDefined()
   })
 
+  it("should use the exported JsonViewer class", () => {
+    const jsonViewer = document.createElement("andypf-json-viewer")
+    expect(jsonViewer).toBeInstanceOf(JsonViewer)
+  })
+
   it("should contain shadow root", () => {
     const jsonViewer = document.createElement("andypf-json-viewer")
     expect(jsonViewer.shadowRoot).toBeDefined()
@@ -15,7 +20,9 @@ describe("JsonViewer", () => {
 
   it("should contain styles", () => {
     const jsonViewer = document.createElement("andypf-json-viewer")
-    expect(jsonViewer.shadowRoot.querySelector("style")).toBeDefined()
+    const hasAdoptedStyleSheet = (jsonViewer.shadowRoot.adoptedStyleSheets || []).length > 0
+    const hasStyleElement = jsonViewer.shadowRoot.querySelector("style") !== null
+    expect(hasAdoptedStyleSheet || hasStyleElement).toBe(true)
   })
 
   it("should set theme", () => {
@@ -201,5 +208,108 @@ describe("JsonViewer", () => {
     const jsonViewer = document.createElement("andypf-json-viewer")
     jsonViewer.showLineBreaks = "true"
     expect(jsonViewer.options.showLineBreaks).toEqual(true)
+  })
+
+  it("should treat a present boolean attribute as true", () => {
+    const jsonViewer = document.createElement("andypf-json-viewer")
+    jsonViewer.setAttribute("show-toolbar", "")
+    expect(jsonViewer.options.showToolbar).toEqual(true)
+  })
+
+  it("should support explicit false boolean attributes", () => {
+    const jsonViewer = document.createElement("andypf-json-viewer")
+    jsonViewer.setAttribute("show-toolbar", "true")
+    jsonViewer.setAttribute("show-toolbar", "false")
+    expect(jsonViewer.options.showToolbar).toEqual(false)
+  })
+
+  it("should treat a present expanded attribute as true", () => {
+    const jsonViewer = document.createElement("andypf-json-viewer")
+    jsonViewer.setAttribute("expanded", "")
+    expect(jsonViewer.options.expanded).toEqual(true)
+  })
+
+  it("should reset an attribute to its default when removed", () => {
+    const jsonViewer = document.createElement("andypf-json-viewer")
+    jsonViewer.setAttribute("indent", "4")
+    expect(jsonViewer.options.indent).toEqual(4)
+
+    jsonViewer.removeAttribute("indent")
+    expect(jsonViewer.options.indent).toEqual(2)
+  })
+
+  it("should clear the rendered data when data is set to null", () => {
+    const jsonViewer = document.createElement("andypf-json-viewer")
+    jsonViewer.data = { name: "John" }
+    expect(jsonViewer.shadowRoot.querySelector(".data-row")).not.toBeNull()
+
+    jsonViewer.data = null
+    expect(jsonViewer.shadowRoot.querySelector(".data-row")).toBeNull()
+  })
+
+  it("should expose the current data through the data getter", () => {
+    const jsonViewer = document.createElement("andypf-json-viewer")
+    const data = { name: "John" }
+    jsonViewer.data = data
+    expect(jsonViewer.data).toEqual(data)
+
+    jsonViewer.data = null
+    expect(jsonViewer.data).toBeNull()
+  })
+
+  it("should clear data when the data attribute is removed", () => {
+    const jsonViewer = document.createElement("andypf-json-viewer")
+    jsonViewer.setAttribute("data", '{"name":"John"}')
+    expect(jsonViewer.shadowRoot.querySelector(".data-row")).not.toBeNull()
+
+    jsonViewer.removeAttribute("data")
+    expect(jsonViewer.shadowRoot.querySelector(".data-row")).toBeNull()
+  })
+
+  it("should abort an in-flight URL request when disconnected", () => {
+    const originalFetch = global.fetch
+    let signal
+
+    global.fetch = jest.fn((url, options) => {
+      signal = options.signal
+      return new Promise(() => {})
+    })
+
+    try {
+      const jsonViewer = document.createElement("andypf-json-viewer")
+      jsonViewer.data = "https://example.com/data.json"
+
+      expect(signal).toBeDefined()
+      expect(signal.aborted).toBe(false)
+
+      jsonViewer.disconnectedCallback()
+      expect(signal.aborted).toBe(true)
+    } finally {
+      global.fetch = originalFetch
+    }
+  })
+
+  it("should expose expandAll, collapseAll, search and clearSearch", () => {
+    const jsonViewer = document.createElement("andypf-json-viewer")
+    jsonViewer.showToolbar = true
+    jsonViewer.expanded = false
+    jsonViewer.data = { a: { b: 1 } }
+
+    const rootRow = jsonViewer.shadowRoot.querySelector(".data-row")
+    expect(rootRow.classList.contains("expanded")).toBe(false)
+
+    jsonViewer.expandAll()
+    expect(rootRow.classList.contains("expanded")).toBe(true)
+
+    jsonViewer.collapseAll()
+    expect(rootRow.classList.contains("expanded")).toBe(false)
+
+    jsonViewer.search("b")
+    expect(jsonViewer.shadowRoot.querySelector(".search-input").value).toBe("b")
+    expect(jsonViewer.shadowRoot.querySelectorAll(".match").length).toBeGreaterThan(0)
+
+    jsonViewer.clearSearch()
+    expect(jsonViewer.shadowRoot.querySelector(".search-input").value).toBe("")
+    expect(jsonViewer.shadowRoot.querySelectorAll(".match").length).toBe(0)
   })
 })

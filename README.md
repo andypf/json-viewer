@@ -142,7 +142,7 @@ jsonViewer.data = { example: "data" }
 
 ```js
 import React from "react"
-import JsonViewer from "@andypf/json-viewer/dist/esm/react/JsonViewer"
+import JsonViewer from "@andypf/json-viewer/react"
 
 // use the component in your app!
 const MyComponent = () => <JsonViewer data={jsonObject} />
@@ -186,6 +186,43 @@ export default JsonViewer
 | `expandEmpty` (`expand-empty`)           | Boolean                        | true            | Whether to automatically expand empty objects and arrays. When `false`, empty collections remain collapsed regardless of the `expanded` level, but can still be manually expanded.    |
 | `preserveExpanded` (`preserve-expanded`) | Boolean                        | false           | Whether to preserve the expanded/collapsed state of nodes when the data is updated.                                                                                                   |
 | `data`                                   | Stringified JSON or URL String | (Not specified) | The JSON data to be visualized. You can provide it as a stringified JSON or a URL string. Alternatively, you can pass the data via the API as an object or as content within the tag. |
+
+### Attributes vs. properties
+
+Every option can be set either as a property or as a kebab-case attribute:
+
+```js
+viewer.showDataTypes = false
+viewer.setAttribute("show-data-types", "false")
+```
+
+Boolean attributes follow standard HTML semantics: their presence enables the option,
+their absence disables it or falls back to the documented default.
+
+```html
+<!-- enabled -->
+<andypf-json-viewer show-toolbar></andypf-json-viewer>
+
+<!-- explicitly disabled -->
+<andypf-json-viewer show-toolbar="false"></andypf-json-viewer>
+```
+
+Removing an attribute resets the option to its default value.
+
+### Methods
+
+```js
+viewer.expandAll()
+viewer.collapseAll()
+viewer.search("needle")
+viewer.clearSearch()
+```
+
+The component also exports the `JsonViewer` class and the list of available themes:
+
+```js
+import { JsonViewer, availableThemes } from "@andypf/json-viewer"
+```
 
 ## Toolbar Functions
 
@@ -307,6 +344,10 @@ andypf-json-viewer::part(value-data) {
 andypf-json-viewer {
   --json-viewer-word-break: break-word; /* default: anywhere */
   --json-viewer-row-align: flex-start; /* default: flex-start */
+
+  /* Theme colors can be overridden from the outside */
+  --base00: #ffffff;
+  --base05: #333333;
 }
 ```
 
@@ -333,6 +374,8 @@ Tailor the visual theme to your preferences by crafting a JSON object with the f
 - `base0D`: Icons, Search Input, Date
 - `base0E`: Booleans and Expanded Icons
 - `base0F`: Integers
+
+Custom theme objects are validated: only `base00`–`base0F` keys with valid CSS colors (or `var(--name)`) are accepted.
 
 This versatile approach empowers you to create a tailored theme that aligns with your specific UI element requirements, giving you the freedom to fine-tune the visual experience of your JSON viewer.
 
