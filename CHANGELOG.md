@@ -5,28 +5,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.0.0] - 2026-12-13
+
+### Breaking Changes
+
+- Boolean attributes now follow standard HTML presence semantics: presence
+  means `true`, `="false"` means `false`. Removing an attribute resets the
+  option to its documented default.
+- The host element now defaults to `display: block` via `:host`. Consumers that
+  rely on inline layout need to override this with CSS.
+- Theme CSS variables are applied on `:host` instead of `.container`, so they
+  can be overridden from outside the shadow root.
+- Custom theme objects are validated: only `base00`–`base0F` with valid CSS
+  colors (or `var(--name)`) are accepted.
+- Setting `data` to `null` now clears the viewer.
+- The package now uses an `exports` map. Deep imports under `./dist/*` remain
+  available; other deep paths may no longer resolve.
 
 ### Added
 
 - Public methods `expandAll()`, `collapseAll()`, `search()` and `clearSearch()`
 - `JsonViewer` and `availableThemes` are exported from the package entry
 - `exports` map, `files` allowlist and optional React peer dependency
+- `:host([hidden]) { display: none }`
 
 ### Changed
 
-- Boolean attributes now follow standard HTML presence semantics; removing an
-  attribute resets the option to its default
-- Theme CSS variables are applied on `:host`, so they can be overridden from
-  outside the shadow root
-- Base styles are shared through constructable stylesheets when supported
-- Theme objects are validated before being turned into CSS
-- Setting `data` to `null` clears the viewer
+- Base styles are shared through constructable stylesheets when supported, with
+  a `<style>` fallback
+- URL requests use `AbortController` and are aborted when the element
+  disconnects or the data changes
+- A pending URL request is restarted when the element reconnects
 
 ### Fixed
 
-- URL requests are aborted when the element disconnects or the data changes,
-  and HTTP errors are reported instead of causing unhandled rejections
+- HTTP errors are reported instead of causing unhandled rejections
+- The search input is cleared when the data is cleared
+- The toolbar expansion state stays in sync with `expandAll()` and
+  `collapseAll()`
 
 ## [2.10.0] - 2026-12-10
 
