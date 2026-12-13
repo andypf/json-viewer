@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Add npm `funding` metadata and GitHub Sponsors badge/link
+- Add a personal-project disclaimer to the README
 
 ## [3.0.0] - 2026-12-13
 

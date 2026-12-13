@@ -406,6 +406,12 @@ you can support ongoing maintenance through
 Sponsorships help fund bug fixes, compatibility updates, documentation and new
 features. Company sponsors can be listed in this README.
 
+## Disclaimer
+
+This is a personal open-source project maintained in my free time. It is not
+affiliated with, endorsed by, or supported by my employer. The views expressed
+here are my own.
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE.md) file for details.
