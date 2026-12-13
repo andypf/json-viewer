@@ -88,6 +88,15 @@ describe("Toolbar", () => {
     expect(onSearch).toHaveBeenCalledWith("test")
   })
 
+  it("should set the search term programmatically", () => {
+    const onSearch = jest.fn()
+    const toolbar = new Toolbar({ onSearch })
+
+    toolbar.setSearchTerm("test")
+    expect(toolbar.element.querySelector(".search-input").value).toBe("test")
+    expect(onSearch).toHaveBeenCalledWith("test")
+  })
+
   it("should render search count, navigation and filter controls", () => {
     const toolbar = new Toolbar({})
     expect(toolbar.element.querySelector(".search-count")).not.toBeNull()

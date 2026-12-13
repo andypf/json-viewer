@@ -215,6 +215,11 @@ const Toolbar = function ({
   }
   this.setSearchInfo()
 
+  this.setSearchTerm = (term) => {
+    if (searchInput) searchInput.value = term
+    if (onSearch) onSearch(term)
+  }
+
   this.refresh = () => {
     this.expanded = 1
     this.indent = 2

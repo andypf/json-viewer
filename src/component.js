@@ -39,8 +39,39 @@ const DEFAULT_PARAMS = {
   data: null,
 }
 
-class JsonViewer extends HTMLElement {
+const BOOLEAN_PARAMS = new Set([
+  "showDataTypes",
+  "showToolbar",
+  "showCopy",
+  "showSize",
+  "showLink",
+  "showLineBreaks",
+  "preserveExpanded",
+  "expandEmpty",
+  "copyWithKey",
+])
+
+const PRESENCE_TRUE_PARAMS = new Set([...BOOLEAN_PARAMS, "expanded"])
+
+const supportsConstructableStylesheets =
+  typeof CSSStyleSheet !== "undefined" &&
+  typeof CSSStyleSheet.prototype.replaceSync === "function" &&
+  typeof ShadowRoot !== "undefined" &&
+  "adoptedStyleSheets" in ShadowRoot.prototype
+
+const baseStyleSheet = supportsConstructableStylesheets ? new CSSStyleSheet() : null
+if (baseStyleSheet) {
+  baseStyleSheet.replaceSync(styles)
+}
+
+export class JsonViewer extends HTMLElement {
+  #shadowRoot
+  #themeStyleSheet
   #themeStylesContainer
+  #themeApplied = false
+  #fetchController = null
+  #pendingUrl = null
+  #reloadOnConnect = false
   #options
   #contentData
   #renderer
@@ -49,21 +80,23 @@ class JsonViewer extends HTMLElement {
     super()
 
     this.#options = { ...DEFAULT_PARAMS }
+    this.#shadowRoot = this.attachShadow({ mode: "open" })
 
-    this.#themeStylesContainer = document.createElement("style")
-
-    // Attach a shadow DOM to encapsulate the component
-    const shadowRoot = this.attachShadow({ mode: "open" })
-    const basicStyles = document.createElement("style")
-    basicStyles.textContent = `${styles}`
-
-    shadowRoot.appendChild(basicStyles)
-    shadowRoot.appendChild(this.#themeStylesContainer)
+    if (baseStyleSheet) {
+      this.#themeStyleSheet = new CSSStyleSheet()
+      this.#shadowRoot.adoptedStyleSheets = [baseStyleSheet, this.#themeStyleSheet]
+    } else {
+      const basicStyles = document.createElement("style")
+      basicStyles.textContent = styles
+      this.#themeStylesContainer = document.createElement("style")
+      this.#shadowRoot.appendChild(basicStyles)
+      this.#shadowRoot.appendChild(this.#themeStylesContainer)
+    }
 
     // set default theme
     this.theme = this.#options.theme
     // initialize renderer
-    this.#renderer = new Renderer(shadowRoot, this.#options)
+    this.#renderer = new Renderer(this.#shadowRoot, this.#options)
   }
 
   // component attributes
@@ -72,10 +105,15 @@ class JsonViewer extends HTMLElement {
     return Object.keys(DEFAULT_PARAMS).map((k) => k.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase())
   }
 
-  static allowedAttributes = ["id"].concat(JsonViewer.observedAttributes)
-
   #warn = (...args) => {
     console.warn(`JsonViewer${this.id ? ` (${this.id})` : ""}:`, ...args)
+  }
+
+  #abortPendingFetch = () => {
+    if (this.#fetchController) {
+      this.#fetchController.abort()
+      this.#fetchController = null
+    }
   }
 
   #validateAndUpdate = (propName, value, validatorFunc, allowedValues) => {
@@ -147,20 +185,77 @@ class JsonViewer extends HTMLElement {
   set theme(newTheme) {
     try {
       newTheme = validateStringOrJson(newTheme)
-      // do nothing if the theme is the same or theme container is empty
-      if (this.#options.theme === newTheme && this.#themeStylesContainer.textContent !== "") return
+      // do nothing if the theme is the same and styles were already applied
+      if (this.#options.theme === newTheme && this.#themeApplied) return
 
-      this.#themeStylesContainer.textContent = themeStyles(newTheme)
+      const css = themeStyles(newTheme)
+      if (this.#themeStyleSheet) {
+        this.#themeStyleSheet.replaceSync(css)
+      } else if (this.#themeStylesContainer) {
+        this.#themeStylesContainer.textContent = css
+      }
+
+      this.#themeApplied = true
       this.#options.theme = newTheme
     } catch (e) {
       this.#warn(`Attribute theme: ${e.message}`)
     }
   }
 
+  #loadFromUrl = (url) => {
+    if (typeof fetch !== "function" || typeof AbortController === "undefined") {
+      this.#warn("Attribute data: URL loading is not supported in this environment")
+      return
+    }
+
+    this.#abortPendingFetch()
+    this.#reloadOnConnect = false
+    this.#pendingUrl = url
+
+    const controller = new AbortController()
+    this.#fetchController = controller
+
+    fetch(url, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`)
+        }
+        return response.json()
+      })
+      .then((data) => {
+        if (controller.signal.aborted) return
+        this.#contentData = data
+        this.#pendingUrl = null
+        this.#render()
+      })
+      .catch((error) => {
+        if (this.#fetchController !== controller) return
+        if (error.name !== "AbortError") {
+          this.#pendingUrl = null
+          this.#warn(`Attribute data: failed to load ${url}: ${error.message}`)
+        }
+      })
+      .finally(() => {
+        if (this.#fetchController === controller) {
+          this.#fetchController = null
+        }
+      })
+  }
+
   // validate and set data
   // data can be a string or an object
   // validating data is more complex than other attributes
   set data(newData) {
+    if (newData === null) {
+      this.#abortPendingFetch()
+      this.#pendingUrl = null
+      this.#reloadOnConnect = false
+      this.#options.data = null
+      this.#contentData = null
+      this.#render()
+      return
+    }
+
     try {
       newData = validateStringOrJson(newData)
       // build a string from the value to compare with the current data
@@ -169,14 +264,14 @@ class JsonViewer extends HTMLElement {
       if (this.#options.data === newDataString) return
       this.#options.data = newDataString
 
+      // A new value supersedes any request that is still in flight.
+      this.#abortPendingFetch()
+
       if (isUrl(newData)) {
-        fetch(newData)
-          .then((r) => r.json())
-          .then((data) => {
-            this.#contentData = data
-            this.#render()
-          })
+        this.#loadFromUrl(newData)
       } else {
+        this.#pendingUrl = null
+        this.#reloadOnConnect = false
         this.#contentData = newData
         this.#render()
       }
@@ -185,11 +280,39 @@ class JsonViewer extends HTMLElement {
     }
   }
 
+  get data() {
+    return this.#contentData ?? null
+  }
+
+  expandAll() {
+    this.#renderer.expandAll()
+  }
+
+  collapseAll() {
+    this.#renderer.collapseAll()
+  }
+
+  search(term) {
+    if (typeof term === "string") {
+      this.#renderer.search(term)
+    }
+  }
+
+  clearSearch() {
+    this.#renderer.search("")
+  }
+
   get options() {
     return this.#options
   }
 
   connectedCallback() {
+    if (this.#reloadOnConnect && this.#pendingUrl) {
+      this.#reloadOnConnect = false
+      this.#loadFromUrl(this.#pendingUrl)
+      return
+    }
+
     const data = this.textContent
     if (data.trim()) {
       this.textContent = ""
@@ -197,18 +320,29 @@ class JsonViewer extends HTMLElement {
     }
   }
 
-  attributeChangedCallback(name, oldValue, newValue) {
-    // console.log("=====Changed=====")
-    // console.log(name, oldValue, newValue)
-    // filter out not allowed attributes
-    if (JsonViewer.allowedAttributes.indexOf(name) > -1) {
-      // convert kebab-case to camelCase
-      const propName = name.replace(/-([a-z])/g, (g) => g[1].toUpperCase())
-      this[propName] = newValue
-    } else {
-      this.#warn(`Attribute ${name} is not supported and will be ignored!`)
-      this.removeAttribute(name)
+  disconnectedCallback() {
+    if (this.#fetchController) {
+      this.#reloadOnConnect = true
+      this.#abortPendingFetch()
     }
+  }
+
+  attributeChangedCallback(name, _oldValue, newValue) {
+    // convert kebab-case to camelCase
+    const propName = name.replace(/-([a-z])/g, (g) => g[1].toUpperCase())
+
+    if (newValue === null) {
+      if (propName === "data") {
+        this.data = null
+        return
+      }
+      newValue = DEFAULT_PARAMS[propName]
+    } else if (PRESENCE_TRUE_PARAMS.has(propName) && (newValue === "" || newValue === name)) {
+      // Standard boolean attribute semantics: presence means true.
+      newValue = "true"
+    }
+
+    this[propName] = newValue
   }
 
   #render = () => {

@@ -107,7 +107,6 @@ describe("DataRow", () => {
     })
     const root = document.createElement("div")
     root.appendChild(row.element)
-    console.log(root.innerHTML, root.querySelectorAll(".data-row")[1].querySelector(".value").innerHTML)
     expect(root.querySelectorAll(".data-row")[1].querySelector(".value .type").textContent).toBe("string")
   })
   it("should create a size node", () => {

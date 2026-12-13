@@ -1,3 +1,11 @@
+:host {
+  display: block;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
 .container {
   background-color: var(--base00);
   color: var(--base05);

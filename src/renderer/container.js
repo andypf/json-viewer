@@ -121,7 +121,20 @@ function Container(root, options = {}) {
     }
 
     // DATA
-    if (data !== undefined && data !== null) {
+    if (data === null) {
+      cache.dataComapreString = null
+      if (dataRow) {
+        dataRow.element.remove()
+        dataRow = null
+      }
+      currentSearchTerm = ""
+      searchMatches = []
+      currentMatchIndex = -1
+      if (toolbar) {
+        toolbar.setSearchTerm("")
+      }
+      updateSearchInfo()
+    } else if (data !== undefined) {
       const newDataCompareString = JSON.stringify(data)
       // if data has not changed, do nothing
       if (cache.dataComapreString !== newDataCompareString) {
@@ -245,6 +258,28 @@ function Container(root, options = {}) {
       containerElem.classList.add(`expand-icon-${expandIconType}`)
       containerElem.classList.remove(`expand-icon-${cache.expandIconType}`)
       cache.expandIconType = expandIconType
+    }
+  }
+
+  this.expandAll = () => {
+    if (!dataRow) return
+    dataRow.expandAll(true)
+    cache.expanded = dataRow.maxLevel
+    if (toolbar) toolbar.expanded = dataRow.maxLevel
+  }
+
+  this.collapseAll = () => {
+    if (!dataRow) return
+    dataRow.expandAll(false)
+    cache.expanded = 0
+    if (toolbar) toolbar.expanded = 0
+  }
+
+  this.search = (term) => {
+    if (toolbar) {
+      toolbar.setSearchTerm(term)
+    } else {
+      applySearch(term)
     }
   }
 
