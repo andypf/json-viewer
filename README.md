@@ -399,12 +399,11 @@ Example:
 
 ## Sponsor
 
-If you use **json-viewer** in a commercial product or rely on it in production,
-you can support ongoing maintenance through
+If you find json-viewer useful, you can support its maintenance via
 [GitHub Sponsors](https://github.com/sponsors/andypf).
 
-Sponsorships help fund bug fixes, compatibility updates, documentation and new
-features. Company sponsors can be listed in this README.
+If your company relies on it in production, a company sponsorship helps fund
+bug fixes, compatibility updates and new features.
 
 ## Disclaimer
 
