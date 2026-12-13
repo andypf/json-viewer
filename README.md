@@ -1,6 +1,6 @@
 # json-viewer
 
-![Size](https://img.shields.io/badge/size-37.9KB-green.svg) ![Gzipped](https://img.shields.io/badge/gzipped-12.4KB-brightgreen.svg) [![License](https://img.shields.io/npm/l/%40andypf%2Fjson-viewer?color=yellow)](https://github.com/andypf/json-viewer/blob/main/LICENSE.md) ![Coverage Status](https://img.shields.io/badge/coverage-88.5%25-orange.svg) [![Version](https://img.shields.io/npm/v/%40andypf%2Fjson-viewer)](https://github.com/andypf/json-viewer/blob/main/LICENSE.md) ![Tools](https://img.shields.io/badge/tools-Shadow_DOM%2C_Web_Component%2C_React-red)
+![Size](https://img.shields.io/badge/size-37.9KB-green.svg) ![Gzipped](https://img.shields.io/badge/gzipped-12.4KB-brightgreen.svg) [![License](https://img.shields.io/npm/l/%40andypf%2Fjson-viewer?color=yellow)](https://github.com/andypf/json-viewer/blob/main/LICENSE.md) ![Coverage Status](https://img.shields.io/badge/coverage-88.5%25-orange.svg) [![Version](https://img.shields.io/npm/v/%40andypf%2Fjson-viewer)](https://github.com/andypf/json-viewer/blob/main/LICENSE.md) ![Tools](https://img.shields.io/badge/tools-Shadow_DOM%2C_Web_Component%2C_React-red) [![Sponsor](https://img.shields.io/badge/sponsor-GitHub_Sponsors-ea4aaa?logo=github)](https://github.com/sponsors/andypf)
 
 **json-viewer** is a modern JavaScript-based JSON data visualization tool designed with cutting-edge web technologies, including Web Components and Shadow DOM. This versatile tool empowers you to elegantly and attractively present JSON data within your web browser. It's well-suited for use in standalone web applications and seamlessly integrates with popular frameworks like React.
 
@@ -396,6 +396,15 @@ Example:
   "string_number":"1234", "date": "Tue, Oct 17, 2023, 08:58 AM"}
 </andypf-json-viewer>
 ```
+
+## Sponsor
+
+If you use **json-viewer** in a commercial product or rely on it in production,
+you can support ongoing maintenance through
+[GitHub Sponsors](https://github.com/sponsors/andypf).
+
+Sponsorships help fund bug fixes, compatibility updates, documentation and new
+features. Company sponsors can be listed in this README.
 
 ## License
 
