@@ -70,6 +70,8 @@ export class JsonViewer extends HTMLElement {
   #themeStylesContainer
   #themeApplied = false
   #fetchController = null
+  #pendingUrl = null
+  #reloadOnConnect = false
   #options
   #contentData
   #renderer
@@ -200,12 +202,54 @@ export class JsonViewer extends HTMLElement {
     }
   }
 
+  #loadFromUrl = (url) => {
+    if (typeof fetch !== "function" || typeof AbortController === "undefined") {
+      this.#warn("Attribute data: URL loading is not supported in this environment")
+      return
+    }
+
+    this.#abortPendingFetch()
+    this.#reloadOnConnect = false
+    this.#pendingUrl = url
+
+    const controller = new AbortController()
+    this.#fetchController = controller
+
+    fetch(url, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`)
+        }
+        return response.json()
+      })
+      .then((data) => {
+        if (controller.signal.aborted) return
+        this.#contentData = data
+        this.#pendingUrl = null
+        this.#render()
+      })
+      .catch((error) => {
+        if (this.#fetchController !== controller) return
+        if (error.name !== "AbortError") {
+          this.#pendingUrl = null
+          this.#warn(`Attribute data: failed to load ${url}: ${error.message}`)
+        }
+      })
+      .finally(() => {
+        if (this.#fetchController === controller) {
+          this.#fetchController = null
+        }
+      })
+  }
+
   // validate and set data
   // data can be a string or an object
   // validating data is more complex than other attributes
   set data(newData) {
     if (newData === null) {
       this.#abortPendingFetch()
+      this.#pendingUrl = null
+      this.#reloadOnConnect = false
       this.#options.data = null
       this.#contentData = null
       this.#render()
@@ -224,38 +268,10 @@ export class JsonViewer extends HTMLElement {
       this.#abortPendingFetch()
 
       if (isUrl(newData)) {
-        if (typeof fetch !== "function" || typeof AbortController === "undefined") {
-          this.#warn("Attribute data: URL loading is not supported in this environment")
-          return
-        }
-
-        const controller = new AbortController()
-        this.#fetchController = controller
-
-        fetch(newData, { signal: controller.signal })
-          .then((response) => {
-            if (!response.ok) {
-              throw new Error(`HTTP ${response.status}`)
-            }
-            return response.json()
-          })
-          .then((data) => {
-            if (controller.signal.aborted) return
-            this.#contentData = data
-            this.#render()
-          })
-          .catch((error) => {
-            if (this.#fetchController !== controller) return
-            if (error.name !== "AbortError") {
-              this.#warn(`Attribute data: failed to load ${newData}: ${error.message}`)
-            }
-          })
-          .finally(() => {
-            if (this.#fetchController === controller) {
-              this.#fetchController = null
-            }
-          })
+        this.#loadFromUrl(newData)
       } else {
+        this.#pendingUrl = null
+        this.#reloadOnConnect = false
         this.#contentData = newData
         this.#render()
       }
@@ -291,6 +307,12 @@ export class JsonViewer extends HTMLElement {
   }
 
   connectedCallback() {
+    if (this.#reloadOnConnect && this.#pendingUrl) {
+      this.#reloadOnConnect = false
+      this.#loadFromUrl(this.#pendingUrl)
+      return
+    }
+
     const data = this.textContent
     if (data.trim()) {
       this.textContent = ""
@@ -299,7 +321,10 @@ export class JsonViewer extends HTMLElement {
   }
 
   disconnectedCallback() {
-    this.#abortPendingFetch()
+    if (this.#fetchController) {
+      this.#reloadOnConnect = true
+      this.#abortPendingFetch()
+    }
   }
 
   attributeChangedCallback(name, _oldValue, newValue) {

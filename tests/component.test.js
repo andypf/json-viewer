@@ -293,6 +293,38 @@ describe("JsonViewer", () => {
     }
   })
 
+  it("should restart a pending URL request after reconnecting", async () => {
+    const originalFetch = global.fetch
+    const requests = []
+
+    global.fetch = jest.fn((url, options) => {
+      return new Promise((resolve) => {
+        requests.push({ resolve, signal: options.signal })
+      })
+    })
+
+    try {
+      const jsonViewer = document.createElement("andypf-json-viewer")
+      document.body.append(jsonViewer)
+      jsonViewer.data = "https://example.com/data.json"
+      expect(requests.length).toBe(1)
+
+      jsonViewer.remove()
+      expect(requests[0].signal.aborted).toBe(true)
+
+      document.body.append(jsonViewer)
+      expect(requests.length).toBe(2)
+
+      requests[1].resolve({ ok: true, json: () => Promise.resolve({ name: "Loaded" }) })
+      await new Promise((resolve) => setTimeout(resolve, 0))
+
+      expect(jsonViewer.shadowRoot.querySelector(".data-row")).not.toBeNull()
+    } finally {
+      document.body.replaceChildren()
+      global.fetch = originalFetch
+    }
+  })
+
   it("should expose expandAll, collapseAll, search and clearSearch", () => {
     const jsonViewer = document.createElement("andypf-json-viewer")
     jsonViewer.showToolbar = true
