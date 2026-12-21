@@ -8,11 +8,13 @@ The packed size of this project is approximately **37.9KB** minified (**12.4KB g
 Please note that about one-third of this size is dedicated to the 46 predefined themes, allowing for rich visual customization.
 
 > **Need editing?** [`@andypf/json-editor`](https://github.com/andypf/json-editor)
-> is the editable further development of **json-viewer**. It keeps the same
-> themes and option vocabulary and adds inline editing, undo/redo and
-> dirty-state tracking. It is a separate package, so **json-viewer** remains
-> the leaner choice for read-only display. Try the
-> [live playground](https://pfau-software.de/json-editor/demo/).
+> ([npm](https://www.npmjs.com/package/@andypf/json-editor)) is the editable
+> further development of **json-viewer**. It keeps the same themes and option
+> vocabulary and adds inline editing, undo/redo and dirty-state tracking. It is
+> a separate package, so **json-viewer** remains the leaner choice for read-only
+> display. Try the
+> [live playground](https://pfau-software.de/json-editor/demo/) or install it
+> with `npm install @andypf/json-editor`.
 
 ![Demo Dark](doc/jsonViewer.png)
 
